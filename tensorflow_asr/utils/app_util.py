@@ -48,7 +48,7 @@ def evaluate_hypotheses(filepath: str):
     reference, greedy_hypothesis, beam_hypothesis, beam_lm_hypothesis = [], [], [], []
     with file_util.read_file(filepath) as path:
         with tf.io.gfile.GFile(path, "r") as openfile:
-            lines = openfile.read().splitlines()
+            lines = openfile.read().rstrip("\n").split("\n")
             lines = lines[1:]  # skip header
             for eachline in tqdm(lines, disable=False):
                 _, groundtruth, greedy, beamsearch, beamsearch_lm = eachline.split("\t")
