@@ -108,6 +108,9 @@ class PredictLogger(keras.callbacks.Callback):
 
         for i, item in enumerate(zip(targets.numpy(), transcripts.numpy(), beam_transcripts.numpy(), beam_lm_transcripts.numpy()), start=self.index):
             groundtruth, greedy, beam, beam_lm = [x.decode("utf-8") for x in item]
+            # A decode can hold any byte the tokenizer can emit, and a tab or line break in it would split this
+            # row when app_util.evaluate_results reads it back.
+            greedy, beam, beam_lm = [x.replace("\t", " ").replace("\n", " ") for x in (greedy, beam, beam_lm)]
             path = self.test_dataset.entries[i][0]
             line = "\t".join((path, groundtruth, greedy, beam, beam_lm)) + "\n"
             self.output_file.write(line)
